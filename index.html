@@ -11,14 +11,24 @@
             max-width: 500px;
             margin: 50px auto;
             padding: 20px;
-            background: linear-gradient(135deg, lightblue, blue);
+            background: linear-gradient(135deg, #301934, blue);
             min-height: 100vh;
         }
+        h1, h2 {
+          color: #fff9e3;
+          
+        }
+
 
         h1 {
             font-size: 24px;
             margin-bottom: 20px;
         }
+        #todoList li span {
+          color: #fbfcfa; /* gold text for tasks */
+          
+        }
+
 
 
         .input-container {
@@ -65,7 +75,12 @@
     </style>
 </head>
 <body>
+    <header>
+        <h2>Welcome to Your Daily Task Tracker 📝</h2>
+        <p style="color: #fbfaf2;">Organize your day efficiently by adding tasks below!</p>
+    </header>
     <h1>To-Do List</h1>
+    <p id="taskCount" style="color: #fbfaf2;">Total Tasks: 0</p>
 
 
     <div class="input-container">
@@ -75,6 +90,8 @@
 
 
     <ul id="todoList"></ul>
+    
+
 
     <script>
 
@@ -121,5 +138,10 @@
             }
         });
     </script>
+    <footer>
+        <p style="text-align:center; color:white; margin-top:20px;">
+            ~ Created by Team NOVA ~
+        </p>
+    </footer>
 </body>
 </html>
