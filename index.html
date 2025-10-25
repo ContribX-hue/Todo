@@ -3,122 +3,418 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simple To-Do App</title>
+    <title>Advanced To-Do App</title>
     <style>
+        :root {
+            --primary-color: #007bff;
+            --light-gray: #f4f4f4;
+            --medium-gray: #ddd;
+            --dark-gray: #555;
+            --danger-color: #dc3545;
+            --success-color: #28a745;
+        }
 
         body {
-            font-family: Arial, sans-serif;
-            max-width: 500px;
-            margin: 50px auto;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--light-gray);
+            margin: 0;
             padding: 20px;
-            background: linear-gradient(135deg, darkgreen, teal);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
             min-height: 100vh;
         }
 
-        h1 {
-            font-size: 24px;
-            margin-bottom: 20px;
+        .todo-container {
+            max-width: 600px;
+            width: 100%;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
         }
 
+        header {
+            padding: 24px;
+            border-bottom: 1px solid var(--medium-gray);
+        }
+
+        h1 {
+            font-size: 28px;
+            margin: 0;
+            color: var(--dark-gray);
+            text-align: center;
+        }
 
         .input-container {
-            margin-bottom: 20px;
+            display: flex;
+            padding: 24px;
+            gap: 10px;
         }
 
         #todoInput {
-            padding: 8px;
-            font-size: 14px;
-            width: 70%;
-            border: 1px solid black;
+            flex-grow: 1;
+            padding: 12px 16px;
+            font-size: 16px;
+            border: 1px solid var(--medium-gray);
+            border-radius: 6px;
+            box-sizing: border-box; /* Important for padding */
+            outline: none;
+        }
+
+        #todoInput:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
         }
 
         #addButton {
-            padding: 8px 16px;
-            font-size: 14px;
-            border: 1px solid black;
-            background: white;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            background: var(--primary-color);
+            color: white;
             cursor: pointer;
+            border-radius: 6px;
+            transition: background-color 0.2s ease;
         }
 
+        #addButton:hover {
+            background: #0056b3;
+        }
 
         #todoList {
             list-style: none;
             padding: 0;
+            margin: 0;
+            max-height: 400px;
+            overflow-y: auto;
         }
 
         #todoList li {
-            padding: 10px;
-            margin-bottom: 5px;
-            border: 1px solid black;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--light-gray);
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            gap: 15px;
+            transition: background-color 0.2s ease;
+        }
+
+        #todoList li:last-child {
+            border-bottom: none;
+        }
+
+        /* Custom Checkbox */
+        .task-checkbox {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--medium-gray);
+            border-radius: 50%;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0; /* Prevents shrinking */
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+
+        .task-checkbox:checked {
+            background-color: var(--success-color);
+            border-color: var(--success-color);
+        }
+
+        .task-checkbox:checked::after {
+            content: '✔';
+            color: white;
+            font-size: 14px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .task-text {
+            flex-grow: 1;
+            color: var(--dark-gray);
+            font-size: 16px;
+            outline: none; /* For contentEditable */
+        }
+        
+        .task-text.completed {
+            text-decoration: line-through;
+            color: #aaa;
         }
 
         .delete-btn {
-            padding: 4px 8px;
-            font-size: 12px;
-            border: 1px solid black;
-            background: white;
+            padding: 6px 10px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            background: transparent;
+            color: var(--medium-gray);
             cursor: pointer;
+            border-radius: 6px;
+            line-height: 1;
+            transition: color 0.2s ease, background-color 0.2s ease;
+            flex-shrink: 0; /* Prevents shrinking */
         }
+
+        .delete-btn:hover {
+            color: var(--danger-color);
+            background-color: #fff0f1;
+        }
+        
+        .todo-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--medium-gray);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+            color: var(--dark-gray);
+        }
+        
+        #task-count {
+            font-weight: 500;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .filters button {
+            background: none;
+            border: 1px solid transparent;
+            padding: 4px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--dark-gray);
+        }
+        
+        .filters button.active {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        #clear-completed {
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            cursor: pointer;
+            font-size: 14px;
+            padding: 4px;
+        }
+        
+        #clear-completed:hover {
+            text-decoration: underline;
+        }
+
     </style>
 </head>
 <body>
-    <h1>To-Do List</h1>
 
+    <div class="todo-container">
+        <header>
+            <h1>My To-Do List</h1>
+        </header>
 
-    <div class="input-container">
-        <input type="text" id="todoInput" placeholder="Enter a task...">
-        <button id="addButton">Add</button>
+        <div class="input-container">
+            <input type="text" id="todoInput" placeholder="Enter a new task...">
+            <button id="addButton">Add Task</button>
+        </div>
+
+        <ul id="todoList"></ul>
+
+        <footer class="todo-footer">
+            <span id="task-count">0 items left</span>
+            <div class="filters">
+                <button id="filter-all" class="active">All</button>
+                <button id="filter-active">Active</button>
+                <button id="filter-completed">Completed</button>
+            </div>
+            <button id="clear-completed">Clear Completed</button>
+        </footer>
     </div>
 
-
-    <ul id="todoList"></ul>
-
     <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const todoInput = document.getElementById('todoInput');
+            const addButton = document.getElementById('addButton');
+            const todoList = document.getElementById('todoList');
+            const taskCount = document.getElementById('task-count');
+            const filterAllBtn = document.getElementById('filter-all');
+            const filterActiveBtn = document.getElementById('filter-active');
+            const filterCompletedBtn = document.getElementById('filter-completed');
+            const clearCompletedBtn = document.getElementById('clear-completed');
 
-        const todoInput = document.getElementById('todoInput');
-        const addButton = document.getElementById('addButton');
-        const todoList = document.getElementById('todoList');
+            let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+            let currentFilter = 'all';
 
-        function addTodo() {
-            const taskText = todoInput.value.trim();
+            // --- Core Functions ---
 
-            if (taskText === '') {
-                alert('Please enter a task!');
-                return;
+            function saveTasks() {
+                localStorage.setItem('tasks', JSON.stringify(tasks));
             }
 
-            const li = document.createElement('li');
+            function renderTasks() {
+                // Clear the current list
+                todoList.innerHTML = '';
 
-            const taskSpan = document.createElement('span');
-            taskSpan.textContent = taskText;
+                // Filter tasks based on the current filter
+                const filteredTasks = tasks.filter(task => {
+                    if (currentFilter === 'active') {
+                        return !task.completed;
+                    }
+                    if (currentFilter === 'completed') {
+                        return task.completed;
+                    }
+                    return true; // 'all'
+                });
 
-            const deleteBtn = document.createElement('button');
-            deleteBtn.textContent = 'Delete';
-            deleteBtn.className = 'delete-btn';
+                // Create and append list items
+                filteredTasks.forEach(task => {
+                    const li = document.createElement('li');
+                    li.dataset.id = task.id;
 
-            deleteBtn.addEventListener('click', function() {
-                li.remove();
+                    // Checkbox
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.className = 'task-checkbox';
+                    checkbox.checked = task.completed;
+                    checkbox.addEventListener('change', () => toggleComplete(task.id));
+
+                    // Task Text (editable)
+                    const taskSpan = document.createElement('span');
+                    taskSpan.className = 'task-text';
+                    taskSpan.textContent = task.text;
+                    taskSpan.contentEditable = "true"; // Make text editable
+                    if (task.completed) {
+                        taskSpan.classList.add('completed');
+                    }
+                    
+                    // Add listeners for editing
+                    taskSpan.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault(); // Prevent new line
+                            taskSpan.blur(); // Save on Enter
+                        }
+                    });
+                    
+                    taskSpan.addEventListener('blur', () => {
+                        editTask(task.id, taskSpan.textContent);
+                    });
+
+
+                    // Delete Button
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.textContent = '×';
+                    deleteBtn.className = 'delete-btn';
+                    deleteBtn.addEventListener('click', () => deleteTask(task.id));
+
+                    li.appendChild(checkbox);
+                    li.appendChild(taskSpan);
+                    li.appendChild(deleteBtn);
+                    todoList.appendChild(li);
+                });
+
+                updateTaskCount();
+                updateFilterButtons();
+            }
+
+            function updateTaskCount() {
+                const activeTasks = tasks.filter(task => !task.completed).length;
+                taskCount.textContent = `${activeTasks} item${activeTasks !== 1 ? 's' : ''} left`;
+            }
+
+            function updateFilterButtons() {
+                filterAllBtn.classList.toggle('active', currentFilter === 'all');
+                filterActiveBtn.classList.toggle('active', currentFilter === 'active');
+                filterCompletedBtn.classList.toggle('active', currentFilter === 'completed');
+            }
+
+            // --- Task Actions ---
+
+            function addTodo() {
+                const taskText = todoInput.value.trim();
+                if (taskText === '') {
+                    alert('Please enter a task!');
+                    return;
+                }
+
+                const newTask = {
+                    id: Date.now(), // Use timestamp for a unique ID
+                    text: taskText,
+                    completed: false
+                };
+
+                tasks.push(newTask);
+                saveAndRender();
+                
+                todoInput.value = '';
+                todoInput.focus();
+            }
+
+            function deleteTask(id) {
+                tasks = tasks.filter(task => task.id !== id);
+                saveAndRender();
+            }
+
+            function toggleComplete(id) {
+                const task = tasks.find(task => task.id === id);
+                if (task) {
+                    task.completed = !task.completed;
+                }
+                saveAndRender();
+            }
+            
+            function editTask(id, newText) {
+                const task = tasks.find(task => task.id === id);
+                if (task) {
+                    task.text = newText.trim();
+                }
+                saveAndRender();
+            }
+
+            function clearCompleted() {
+                tasks = tasks.filter(task => !task.completed);
+                saveAndRender();
+            }
+
+            // Helper to save and re-render
+            function saveAndRender() {
+                saveTasks();
+                renderTasks();
+            }
+
+            // --- Event Listeners ---
+
+            // Add task
+            addButton.addEventListener('click', addTodo);
+            todoInput.addEventListener('keypress', (event) => {
+                if (event.key === 'Enter') {
+                    addTodo();
+                }
             });
 
-            li.appendChild(taskSpan);
-            li.appendChild(deleteBtn);
+            // Filters
+            filterAllBtn.addEventListener('click', () => {
+                currentFilter = 'all';
+                renderTasks();
+            });
+            filterActiveBtn.addEventListener('click', () => {
+                currentFilter = 'active';
+                renderTasks();
+            });
+            filterCompletedBtn.addEventListener('click', () => {
+                currentFilter = 'completed';
+                renderTasks();
+            });
 
-            todoList.appendChild(li);
-
-            todoInput.value = '';
-
-            todoInput.focus();
-        }
-
-        addButton.addEventListener('click', addTodo);
-
-        todoInput.addEventListener('keypress', function(event) {
-            if (event.key === 'Enter') {
-                addTodo();
-            }
+            
+            clearCompletedBtn.addEventListener('click', clearCompleted);
+            renderTasks();
         });
     </script>
 </body>
