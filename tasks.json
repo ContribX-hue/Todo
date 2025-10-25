@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Complete project proposal",
+    "time": "14:30",
+    "category": "work",
+    "completed": false
+  },
+  {
+    "name": "Buy groceries",
+    "time": "18:00",
+    "category": "personal",
+    "completed": false
+  },
+  {
+    "name": "Fix critical bug in production",
+    "time": "10:00",
+    "category": "urgent",
+    "completed": false
+  },
+  {
+    "name": "Call mom",
+    "time": null,
+    "category": "personal",
+    "completed": false
+  }
+]

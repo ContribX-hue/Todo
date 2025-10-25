@@ -3,84 +3,1146 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simple To-Do App</title>
+    <title>To-Do App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
         body {
-            font-family: Arial, sans-serif;
-            max-width: 500px;
-            margin: 50px auto;
-            padding: 20px;
-            background: linear-gradient(135deg, darkgreen, teal);
+            font-family: 'Lora', serif;
+            background: linear-gradient(135deg, #0a1428 0%, #0d1f2d 50%, #0a1428 100%);
             min-height: 100vh;
+            position: relative;
+            overflow: hidden;
         }
 
-        h1 {
-            font-size: 24px;
+        /* Animated Grid Background */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(0deg, transparent 24%, rgba(31, 136, 229, 0.05) 25%, rgba(31, 136, 229, 0.05) 26%, transparent 27%, transparent 74%, rgba(31, 136, 229, 0.05) 75%, rgba(31, 136, 229, 0.05) 76%, transparent 77%, transparent),
+                linear-gradient(90deg, transparent 24%, rgba(31, 136, 229, 0.05) 25%, rgba(31, 136, 229, 0.05) 26%, transparent 27%, transparent 74%, rgba(31, 136, 229, 0.05) 75%, rgba(31, 136, 229, 0.05) 76%, transparent 77%, transparent);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Full-Page Border */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 2px solid rgba(31, 136, 229, 0.4);
+            pointer-events: none;
+            z-index: 9999;
+            box-shadow: inset 0 0 30px rgba(31, 136, 229, 0.2),
+                        inset 0 0 60px rgba(0, 217, 255, 0.1);
+            animation: borderGlow 4s ease-in-out 0.8s infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% {
+                border-color: rgba(31, 136, 229, 0.4);
+                box-shadow: inset 0 0 30px rgba(31, 136, 229, 0.2),
+                            inset 0 0 60px rgba(0, 217, 255, 0.1);
+            }
+            50% {
+                border-color: rgba(31, 136, 229, 0.6);
+                box-shadow: inset 0 0 40px rgba(31, 136, 229, 0.3),
+                            inset 0 0 80px rgba(0, 217, 255, 0.15);
+            }
+        }
+
+        /* 🎆 PARTICLE BURST ANIMATIONS 🎆 */
+        @keyframes burstUp {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        @keyframes burstDown {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(calc(var(--tx) * -1), calc(var(--ty) * 1.5)) scale(0); opacity: 0; }
+        }
+
+        @keyframes burstLeft {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(calc(var(--tx) * -2), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        @keyframes burstRight {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(calc(var(--tx) * 2), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        @keyframes burst360 {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0) rotate(360deg); opacity: 0; }
+        }
+
+        /* 🌊 WAVE ANIMATIONS 🌊 */
+        @keyframes wave {
+            0% { transform: translateX(0) translateY(0); }
+            25% { transform: translateX(-25px) translateY(5px); }
+            50% { transform: translateX(-50px) translateY(0); }
+            75% { transform: translateX(-25px) translateY(-5px); }
+            100% { transform: translateX(0) translateY(0); }
+        }
+
+        .wave-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 120px;
+            background: linear-gradient(90deg, 
+                transparent 0%,
+                rgba(31, 136, 229, 0.08) 25%,
+                rgba(31, 136, 229, 0.12) 50%,
+                rgba(31, 136, 229, 0.08) 75%,
+                transparent 100%);
+            clip-path: polygon(0 60%, 2% 58%, 4% 57%, 6% 56%, 8% 56%, 10% 57%, 12% 58%, 14% 60%, 16% 62%, 18% 63%, 20% 63%, 22% 62%, 24% 60%, 26% 58%, 28% 56%, 30% 55%, 32% 55%, 34% 56%, 36% 58%, 38% 60%, 40% 62%, 42% 63%, 44% 63%, 46% 62%, 48% 60%, 50% 58%, 52% 56%, 54% 55%, 56% 55%, 58% 56%, 60% 58%, 62% 60%, 64% 62%, 66% 63%, 68% 63%, 70% 62%, 72% 60%, 74% 58%, 76% 56%, 78% 55%, 80% 55%, 82% 56%, 84% 58%, 86% 60%, 88% 62%, 90% 63%, 92% 63%, 94% 62%, 96% 60%, 98% 58%, 100% 56%, 100% 100%, 0 100%);
+            animation: wave 15s infinite linear;
+            opacity: 0.5;
+        }
+
+        .wave:nth-child(1) {
+            bottom: 10px;
+            animation-duration: 15s;
+            animation-delay: 0s;
+            opacity: 0.4;
+        }
+
+        .wave:nth-child(2) {
+            bottom: 20px;
+            animation-duration: 18s;
+            animation-delay: -2s;
+            opacity: 0.35;
+        }
+
+        .wave:nth-child(3) {
+            bottom: 30px;
+            animation-duration: 22s;
+            animation-delay: -4s;
+            opacity: 0.3;
+        }
+
+        .particle-burst {
+            position: fixed;
+            z-index: -1;
+            pointer-events: none;
+            border-radius: 50%;
+            box-shadow: 0 0 10px currentColor;
+            font-weight: bold;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Particle Colors & Sizes */
+        .particle-burst.cyan { color: #00d9ff; --tx: 200px; --ty: -200px; width: 12px; height: 12px; }
+        .particle-burst.magenta { color: #ff00ff; --tx: 150px; --ty: -250px; width: 10px; height: 10px; }
+        .particle-burst.lime { color: #00ff41; --tx: -180px; --ty: -220px; width: 14px; height: 14px; }
+        .particle-burst.purple { color: #b300ff; --tx: -150px; --ty: -180px; width: 11px; height: 11px; }
+        .particle-burst.pink { color: #ff0099; --tx: 200px; --ty: -150px; width: 13px; height: 13px; }
+        .particle-burst.yellow { color: #ffff00; --tx: -200px; --ty: -280px; width: 12px; height: 12px; }
+
+        /* Individual Burst Animations */
+        .particle-burst:nth-child(1) { animation: burst360 0.8s ease-out forwards; animation-delay: 0s; left: 20%; top: 30%; }
+        .particle-burst:nth-child(2) { animation: burstUp 0.9s ease-out forwards; animation-delay: 0.1s; left: 25%; top: 35%; }
+        .particle-burst:nth-child(3) { animation: burstDown 1s ease-out forwards; animation-delay: 0.2s; left: 30%; top: 40%; }
+        .particle-burst:nth-child(4) { animation: burstLeft 0.85s ease-out forwards; animation-delay: 0.15s; left: 35%; top: 45%; }
+        .particle-burst:nth-child(5) { animation: burstRight 0.95s ease-out forwards; animation-delay: 0.25s; left: 40%; top: 50%; }
+        .particle-burst:nth-child(6) { animation: burst360 0.9s ease-out forwards; animation-delay: 0.05s; left: 45%; top: 55%; }
+        .particle-burst:nth-child(7) { animation: burstUp 0.85s ease-out forwards; animation-delay: 0.3s; left: 50%; top: 60%; }
+        .particle-burst:nth-child(8) { animation: burstDown 0.88s ease-out forwards; animation-delay: 0.12s; left: 55%; top: 35%; }
+        .particle-burst:nth-child(9) { animation: burstLeft 0.92s ease-out forwards; animation-delay: 0.22s; left: 60%; top: 40%; }
+        .particle-burst:nth-child(10) { animation: burstRight 0.8s ease-out forwards; animation-delay: 0.08s; left: 65%; top: 45%; }
+        .particle-burst:nth-child(11) { animation: burst360 0.87s ease-out forwards; animation-delay: 0.18s; left: 70%; top: 50%; }
+        .particle-burst:nth-child(12) { animation: burstUp 0.93s ease-out forwards; animation-delay: 0.28s; left: 75%; top: 55%; }
+        .particle-burst:nth-child(13) { animation: burstDown 0.84s ease-out forwards; animation-delay: 0.04s; left: 80%; top: 60%; }
+        .particle-burst:nth-child(14) { animation: burstLeft 0.9s ease-out forwards; animation-delay: 0.14s; left: 85%; top: 35%; }
+        .particle-burst:nth-child(15) { animation: burstRight 0.86s ease-out forwards; animation-delay: 0.24s; left: 90%; top: 40%; }
+        .particle-burst:nth-child(16) { animation: burst360 0.88s ease-out forwards; animation-delay: 0.1s; left: 30%; top: 70%; }
+        .particle-burst:nth-child(17) { animation: burstUp 0.91s ease-out forwards; animation-delay: 0.2s; left: 50%; top: 25%; }
+        .particle-burst:nth-child(18) { animation: burstDown 0.85s ease-out forwards; animation-delay: 0.3s; left: 70%; top: 65%; }
+        .particle-burst:nth-child(19) { animation: burstLeft 0.89s ease-out forwards; animation-delay: 0.06s; left: 40%; top: 55%; }
+        .particle-burst:nth-child(20) { animation: burstRight 0.87s ease-out forwards; animation-delay: 0.16s; left: 60%; top: 75%; }
+
+        /* Page Visibility */
+        .page {
+            display: none !important;
+        }
+
+        .page.active {
+            display: flex !important;
+        }
+
+        /* Page 1: Welcome Page - Centered Minimalist */
+        #page1 {
+            position: fixed;
+            width: 100%;
+            height: 100vh;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            top: 0;
+            left: 0;
+            z-index: 100;
+        }
+
+        #page1.active {
+            display: flex !important;
+        }
+
+        /* 🤖 HOLOGRAPHIC SCI-FI HOME PAGE 🤖 */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes holographicGlow {
+            0%, 100% {
+                text-shadow: 0 0 10px rgba(31, 136, 229, 0.5),
+                             0 0 20px rgba(31, 136, 229, 0.3),
+                             0 0 30px rgba(0, 217, 255, 0.2);
+            }
+            50% {
+                text-shadow: 0 0 20px rgba(31, 136, 229, 0.8),
+                             0 0 40px rgba(31, 136, 229, 0.5),
+                             0 0 60px rgba(0, 217, 255, 0.3);
+            }
+        }
+
+        @keyframes scannerLine {
+            0% { top: -100%; }
+            100% { top: 100%; }
+        }
+
+        @keyframes cornerGlow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+
+        #page1 {
+            position: fixed;
+            width: 100%;
+            height: 100vh;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            top: 0;
+            left: 0;
+            z-index: 100;
+            background: radial-gradient(ellipse at center, rgba(31, 136, 229, 0.08) 0%, transparent 60%);
+            overflow: hidden;
+        }
+
+        #page1.active {
+            display: flex !important;
+        }
+
+        /* Holographic Corner Accents */
+        #page1::before {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(0, 217, 255, 0.3) 0%, transparent 70%);
+            border: 1px solid rgba(0, 217, 255, 0.5);
+            top: 20px;
+            left: 20px;
+            animation: cornerGlow 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        #page1::after {
+            content: '';
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(31, 136, 229, 0.2) 0%, transparent 70%);
+            border: 2px dashed rgba(31, 136, 229, 0.4);
+            bottom: 30px;
+            right: 30px;
+            animation: cornerGlow 5s ease-in-out infinite reverse;
+            pointer-events: none;
+        }
+
+        /* Holographic Container for Content */
+        .home-content {
+            position: relative;
+            padding: 80px 120px;
+            background: rgba(15, 25, 45, 0.5);
+            border: 2px solid rgba(31, 136, 229, 0.6);
+            border-radius: 16px;
+            backdrop-filter: blur(15px);
+            box-shadow: 
+                inset 0 0 30px rgba(31, 136, 229, 0.15),
+                0 0 40px rgba(31, 136, 229, 0.25),
+                0 0 100px rgba(0, 217, 255, 0.1);
+            z-index: 10;
+        }
+
+        .home-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 217, 255, 0.8), transparent);
+            animation: scannerLine 8s ease-in-out infinite;
+        }
+
+        #page1 h1 {
+            font-size: 72px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: #00d9ff;
             margin-bottom: 20px;
+            text-align: center;
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards,
+                       float 4s ease-in-out 0.8s infinite,
+                       holographicGlow 3s ease-in-out 0.8s infinite;
+            position: relative;
+            z-index: 2;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(31, 136, 229, 0.5),
+                        0 0 20px rgba(31, 136, 229, 0.3);
         }
 
-
-        .input-container {
-            margin-bottom: 20px;
+        #page1 .home-subtitle {
+            font-size: 16px;
+            font-weight: 300;
+            letter-spacing: 2px;
+            color: rgba(100, 200, 255, 0.85);
+            text-align: center;
+            margin-bottom: 60px;
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards,
+                       float 5s ease-in-out 1s infinite;
+            opacity: 0;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 2;
         }
 
-        #todoInput {
-            padding: 8px;
-            font-size: 14px;
-            width: 70%;
-            border: 1px solid black;
-        }
-
-        #addButton {
-            padding: 8px 16px;
-            font-size: 14px;
-            border: 1px solid black;
-            background: white;
+        #startButton {
+            padding: 18px 70px;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            border: 2px solid rgba(31, 136, 229, 0.8);
+            background: rgba(31, 136, 229, 0.12);
+            color: #00d9ff;
             cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 20px rgba(31, 136, 229, 0.4),
+                        inset 0 0 15px rgba(31, 136, 229, 0.08);
+            animation: fadeInUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.3s forwards,
+                       float 4.5s ease-in-out 1.1s infinite;
+            opacity: 0;
+            text-transform: uppercase;
+            position: relative;
+            z-index: 2;
+            overflow: hidden;
+            display: block;
+            margin: 0 auto;
         }
 
-
-        #todoList {
-            list-style: none;
-            padding: 0;
+        #startButton::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 217, 255, 0.4), transparent);
+            animation: shimmer 3s infinite;
+            z-index: 1;
         }
 
-        #todoList li {
-            padding: 10px;
-            margin-bottom: 5px;
-            border: 1px solid black;
+        @keyframes shimmer {
+            0% { left: -100%; }
+            50% { left: 100%; }
+            100% { left: 100%; }
+        }
+
+        #startButton:hover {
+            background: rgba(31, 136, 229, 0.25);
+            border-color: #00d9ff;
+            box-shadow: 0 0 50px rgba(31, 136, 229, 0.9),
+                        inset 0 0 25px rgba(31, 136, 229, 0.3),
+                        0 0 120px rgba(0, 217, 255, 0.4);
+            transform: translateY(-5px) scale(1.08);
+        }
+
+        #startButton:active {
+            transform: translateY(0) scale(0.96);
+            box-shadow: 0 0 20px rgba(31, 136, 229, 0.5),
+                        inset 0 0 15px rgba(31, 136, 229, 0.2);
+        }
+
+        /* Page 2: Split Panel Layout */
+        #page2 {
+            position: fixed;
+            width: 100%;
+            height: 100vh;
+            display: none;
+            flex-direction: row;
+            top: 0;
+            left: 0;
+            z-index: 50;
+        }
+
+        #page2.active {
+            display: flex !important;
+        }
+
+        /* Left Panel - Input */
+        .left-panel {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(10, 20, 40, 0.7) 0%, rgba(20, 30, 50, 0.7) 100%);
+            padding: 48px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            border-right: 2px solid rgba(31, 136, 229, 0.3);
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+            box-shadow: inset 0 0 30px rgba(31, 136, 229, 0.05);
+        }
+
+        .left-panel h1 {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            color: #00d9ff;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(31, 136, 229, 0.4);
+        }
+
+        .left-panel .back-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-bottom: 40px;
+        }
+
+        #backButton {
+            padding: 12px 28px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 2px solid rgba(31, 136, 229, 0.5);
+            background: rgba(31, 136, 229, 0.1);
+            color: #00d9ff;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 15px rgba(31, 136, 229, 0.2),
+                        inset 0 0 10px rgba(31, 136, 229, 0.05);
+        }
+
+        #backButton:hover {
+            background: rgba(31, 136, 229, 0.2);
+            border-color: #00d9ff;
+            box-shadow: 0 0 30px rgba(31, 136, 229, 0.5),
+                        inset 0 0 15px rgba(31, 136, 229, 0.15);
+            transform: translateY(-2px);
+        }
+
+        #backButton:active {
+            transform: translateY(0);
+            box-shadow: 0 0 10px rgba(31, 136, 229, 0.3),
+                        inset 0 0 8px rgba(31, 136, 229, 0.1);
+        }
+
+        .input-section {
+            margin-bottom: 40px;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: rgba(0, 217, 255, 0.7);
+            margin-bottom: 12px;
+            margin-top: 20px;
+        }
+
+        #todoInput,
+        #todoTime,
+        #categorySelect {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 15px;
+            border: 2px solid rgba(31, 136, 229, 0.3);
+            background: rgba(10, 20, 40, 0.6);
+            color: #00d9ff;
+            border-radius: 6px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: 24px;
+            font-family: inherit;
+            box-shadow: inset 0 0 10px rgba(31, 136, 229, 0.05);
+        }
+
+        #todoTime {
+            cursor: pointer;
+        }
+
+        #categorySelect {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%2300d9ff' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 24px;
+            padding-right: 40px;
+        }
+
+        #categorySelect option {
+            background: #0a1428;
+            color: #00d9ff;
+        }
+
+        #todoInput::placeholder {
+            color: rgba(0, 217, 255, 0.4);
+        }
+
+        #todoInput:focus,
+        #todoTime:focus,
+        #categorySelect:focus {
+            outline: none;
+            border-color: #00d9ff;
+            background: rgba(10, 20, 40, 0.8);
+            box-shadow: inset 0 0 15px rgba(31, 136, 229, 0.1),
+                        0 0 20px rgba(31, 136, 229, 0.2);
+        }
+
+        #addButton {
+            width: 100%;
+            padding: 16px 24px;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            border: 2px solid rgba(31, 136, 229, 0.8);
+            background: rgba(31, 136, 229, 0.12);
+            color: #00d9ff;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 20px rgba(31, 136, 229, 0.3),
+                        inset 0 0 15px rgba(31, 136, 229, 0.08);
+            margin-top: 16px;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #addButton::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 217, 255, 0.4), transparent);
+            animation: shimmer 3s infinite;
+            z-index: 1;
+        }
+
+        #addButton:hover {
+            background: rgba(31, 136, 229, 0.25);
+            border-color: #00d9ff;
+            box-shadow: 0 0 40px rgba(31, 136, 229, 0.7),
+                        inset 0 0 20px rgba(31, 136, 229, 0.2);
+            transform: translateY(-3px);
+        }
+
+        #addButton:active {
+            transform: translateY(0);
+            box-shadow: 0 0 15px rgba(31, 136, 229, 0.3),
+                        inset 0 0 10px rgba(31, 136, 229, 0.1);
+        }
+
+        /* Right Panel - Task List */
+        .right-panel {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(10, 20, 40, 0.7) 0%, rgba(15, 25, 45, 0.7) 100%);
+            padding: 48px 40px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+            box-shadow: inset 0 0 30px rgba(31, 136, 229, 0.05);
+        }
+
+        .right-panel h2 {
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(0, 217, 255, 0.7);
+            margin-bottom: 24px;
+        }
+
+        #todoList {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #todoList li {
+            padding: 20px;
+            border: 2px solid rgba(31, 136, 229, 0.3);
+            background: rgba(10, 20, 40, 0.6);
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 15px rgba(31, 136, 229, 0.1),
+                        inset 0 0 10px rgba(31, 136, 229, 0.05);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #todoList li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(180deg, rgba(31, 136, 229, 0.8), rgba(0, 217, 255, 0.4));
+        }
+
+        #todoList li:hover {
+            background: rgba(10, 20, 40, 0.8);
+            border-color: #00d9ff;
+            box-shadow: 0 0 30px rgba(31, 136, 229, 0.4),
+                        inset 0 0 15px rgba(31, 136, 229, 0.1);
+            transform: translateY(-3px);
+        }
+
+        /* Category Color Coding */
+        #todoList li.work { border-color: rgba(100, 150, 255, 0.4); }
+        #todoList li.work::before { background: linear-gradient(180deg, #6496ff, #4080ff); }
+        
+        #todoList li.personal { border-color: rgba(255, 200, 100, 0.4); }
+        #todoList li.personal::before { background: linear-gradient(180deg, #ffc864, #ffb040); }
+        
+        #todoList li.urgent { border-color: rgba(255, 100, 100, 0.4); }
+        #todoList li.urgent::before { background: linear-gradient(180deg, #ff6464, #ff4040); }
+        
+        #todoList li.completed { border-color: rgba(100, 200, 100, 0.4); }
+        #todoList li.completed::before { background: linear-gradient(180deg, #64c864, #40a840); }
+
+        #todoList li.completed .task-text {
+            text-decoration: line-through;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .task-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            cursor: pointer;
+            accent-color: #28A745;
+        }
+
+        .task-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .task-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .task-text {
+            font-size: 16px;
+            font-weight: 400;
+            color: #00d9ff;
+            word-break: break-word;
+        }
+
+        .task-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: capitalize;
+            letter-spacing: 0px;
+            width: fit-content;
+        }
+
+        .task-badge.work {
+            background: rgba(31, 136, 229, 0.2);
+            color: #64b5f6;
+            border: 1px solid rgba(31, 136, 229, 0.4);
+        }
+
+        .task-badge.personal {
+            background: rgba(255, 152, 0, 0.2);
+            color: #ffb74d;
+            border: 1px solid rgba(255, 152, 0, 0.4);
+        }
+
+        .task-badge.urgent {
+            background: rgba(244, 67, 54, 0.2);
+            color: #ef9a9a;
+            border: 1px solid rgba(244, 67, 54, 0.4);
+        }
+
+        .task-badge.completed {
+            background: rgba(76, 175, 80, 0.2);
+            color: #81c784;
+            border: 1px solid rgba(76, 175, 80, 0.4);
+        }
+
+        .task-time {
+            font-size: 13px;
+            color: #999999;
+            font-weight: 400;
+        }
+
+        .buttons-container {
+            display: flex;
+            gap: 8px;
+        }
+
+        .edit-btn,
+        .delete-btn {
+            padding: 8px 18px;
+            font-size: 12px;
+            font-weight: 600;
+            border: 1.5px solid;
+            background: transparent;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .edit-btn {
+            color: #64d9ff;
+            border-color: rgba(100, 217, 255, 0.4);
+            box-shadow: 0 0 10px rgba(100, 217, 255, 0.2);
+        }
+
+        .edit-btn:hover {
+            background: rgba(31, 136, 229, 0.2);
+            border-color: #64d9ff;
+            color: #00ffff;
+            box-shadow: 0 0 20px rgba(100, 217, 255, 0.5);
+        }
+
+        .edit-btn:active {
+            background: rgba(31, 136, 229, 0.3);
+            box-shadow: 0 0 10px rgba(100, 217, 255, 0.3);
         }
 
         .delete-btn {
-            padding: 4px 8px;
-            font-size: 12px;
-            border: 1px solid black;
-            background: white;
-            cursor: pointer;
+            color: #ff6b6b;
+            border-color: rgba(255, 107, 107, 0.4);
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.2);
+        }
+
+        .delete-btn:hover {
+            background: rgba(244, 67, 54, 0.2);
+            border-color: #ff6b6b;
+            color: #ff4444;
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.5);
+        }
+
+        .delete-btn:active {
+            background: rgba(244, 67, 54, 0.3);
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.3);
+        }
+
+        /* Empty State */
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: rgba(0, 217, 255, 0.4);
+            text-align: center;
+            font-size: 15px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(31, 136, 229, 0.05);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(31, 136, 229, 0.4), rgba(0, 217, 255, 0.3));
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(31, 136, 229, 0.2);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, rgba(31, 136, 229, 0.7), rgba(0, 217, 255, 0.6));
+            box-shadow: 0 0 20px rgba(31, 136, 229, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            #page2 {
+                flex-direction: column;
+            }
+
+            .left-panel,
+            .right-panel {
+                flex: none;
+                height: 50vh;
+                padding: 40px 30px;
+                border-right: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .left-panel h1 {
+                font-size: 24px;
+                margin-bottom: 30px;
+            }
+
+            #page1 h1 {
+                font-size: 48px;
+            }
+
+            #page1 .home-subtitle {
+                font-size: 14px;
+            }
+
+            .home-content {
+                padding: 60px 50px;
+            }
+
+            #page1::before {
+                width: 120px;
+                height: 120px;
+            }
+
+            #page1::after {
+                width: 150px;
+                height: 150px;
+            }
         }
     </style>
 </head>
 <body>
-    <h1>To-Do List</h1>
-
-
-    <div class="input-container">
-        <input type="text" id="todoInput" placeholder="Enter a task...">
-        <button id="addButton">Add</button>
+    <!-- � Wave Background Animation 🌊 -->
+    <div class="wave-container">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
     </div>
 
+    <!-- �🎆 Particle Burst Animations 🎆 -->
+    <div class="particle-burst cyan"></div>
+    <div class="particle-burst magenta"></div>
+    <div class="particle-burst lime"></div>
+    <div class="particle-burst purple"></div>
+    <div class="particle-burst pink"></div>
+    <div class="particle-burst yellow"></div>
+    <div class="particle-burst cyan"></div>
+    <div class="particle-burst magenta"></div>
+    <div class="particle-burst lime"></div>
+    <div class="particle-burst purple"></div>
+    <div class="particle-burst pink"></div>
+    <div class="particle-burst yellow"></div>
+    <div class="particle-burst cyan"></div>
+    <div class="particle-burst magenta"></div>
+    <div class="particle-burst lime"></div>
+    <div class="particle-burst purple"></div>
+    <div class="particle-burst pink"></div>
+    <div class="particle-burst yellow"></div>
+    <div class="particle-burst cyan"></div>
+    <div class="particle-burst magenta"></div>
 
-    <ul id="todoList"></ul>
+    <!-- Page 1: Welcome Page -->
+    <div id="page1" class="page active">
+        <div class="home-content">
+            <h1>What to do today?</h1>
+            <p class="home-subtitle">Stay organized and boost your productivity</p>
+            <button id="startButton">Organize</button>
+        </div>
+    </div>
+
+    <!-- Page 2: Split Panel Layout -->
+    <div id="page2" class="page">
+        <!-- Left Panel: Input -->
+        <div class="left-panel">
+            <div class="back-header">
+                <h1>New Task</h1>
+                <button id="backButton">Back</button>
+            </div>
+
+            <div class="input-section">
+                <label class="input-label">Task Name</label>
+                <input type="text" id="todoInput" placeholder="Enter your task...">
+
+                <label class="input-label">Category</label>
+                <select id="categorySelect">
+                    <option value="personal">Personal</option>
+                    <option value="work">Work</option>
+                    <option value="urgent">Urgent</option>
+                </select>
+
+                <label class="input-label">Time (Optional)</label>
+                <input type="time" id="todoTime">
+
+                <button id="addButton">Add Task</button>
+            </div>
+        </div>
+
+        <!-- Right Panel: Task List -->
+        <div class="right-panel">
+            <h2>Tasks</h2>
+            <ul id="todoList"></ul>
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <p>No tasks yet. Add one to get started.</p>
+            </div>
+        </div>
+    </div>
 
     <script>
+        // Page Navigation
+        const page1 = document.getElementById('page1');
+        const page2 = document.getElementById('page2');
+        const startButton = document.getElementById('startButton');
+        const backButton = document.getElementById('backButton');
 
+        startButton.addEventListener('click', function() {
+            page1.classList.remove('active');
+            page2.classList.add('active');
+            loadTasksFromFile();
+        });
+
+        backButton.addEventListener('click', function() {
+            page2.classList.remove('active');
+            page1.classList.add('active');
+        });
+
+        // To-Do List Functionality
         const todoInput = document.getElementById('todoInput');
+        const todoTime = document.getElementById('todoTime');
+        const categorySelect = document.getElementById('categorySelect');
         const addButton = document.getElementById('addButton');
         const todoList = document.getElementById('todoList');
+        const emptyState = document.getElementById('emptyState');
+
+        // Make entire time input clickable
+        todoTime.addEventListener('click', function() {
+            todoTime.showPicker();
+        });
+
+        function updateEmptyState() {
+            if (todoList.children.length === 0) {
+                emptyState.style.display = 'flex';
+            } else {
+                emptyState.style.display = 'none';
+            }
+        }
+
+        // Load tasks from JSON file on page load
+        function loadTasksFromFile() {
+            fetch('tasks.json')
+                .then(response => response.json())
+                .then(tasks => {
+                    todoList.innerHTML = '';
+                    tasks.forEach(task => {
+                        createTaskElement(task);
+                    });
+                    updateEmptyState();
+                })
+                .catch(err => {
+                    updateEmptyState();
+                    console.log('No tasks file yet');
+                });
+        }
+
+        function createTaskElement(task) {
+            const li = document.createElement('li');
+            const category = task.completed ? 'completed' : (task.category || 'personal');
+            li.className = category;
+            li.dataset.category = task.category || 'personal';
+            li.dataset.completed = task.completed || false;
+
+            // Checkbox for completion
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'task-checkbox';
+            checkbox.checked = task.completed || false;
+
+            const taskWrapper = document.createElement('div');
+            taskWrapper.className = 'task-wrapper';
+
+            const taskContent = document.createElement('div');
+            taskContent.className = 'task-content';
+
+            const taskHeader = document.createElement('div');
+            taskHeader.className = 'task-header';
+
+            const taskSpan = document.createElement('span');
+            taskSpan.className = 'task-text';
+            taskSpan.textContent = task.name;
+
+            const categoryBadge = document.createElement('span');
+            categoryBadge.className = `task-badge ${task.category || 'personal'}`;
+            categoryBadge.textContent = (task.category || 'personal').toUpperCase();
+
+            taskHeader.appendChild(taskSpan);
+            taskHeader.appendChild(categoryBadge);
+
+            const taskTimeSpan = document.createElement('span');
+            taskTimeSpan.className = 'task-time';
+            taskTimeSpan.textContent = task.time ? 'Time: ' + task.time : 'No time set';
+
+            taskContent.appendChild(taskHeader);
+            taskContent.appendChild(taskTimeSpan);
+
+            taskWrapper.appendChild(checkbox);
+            taskWrapper.appendChild(taskContent);
+
+            const editBtn = document.createElement('button');
+            editBtn.textContent = 'Edit';
+            editBtn.className = 'edit-btn';
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.className = 'delete-btn';
+
+            const buttonsContainer = document.createElement('div');
+            buttonsContainer.className = 'buttons-container';
+
+            checkbox.addEventListener('change', function() {
+                task.completed = checkbox.checked;
+                const newCategory = checkbox.checked ? 'completed' : task.category;
+                li.className = newCategory;
+                li.dataset.completed = checkbox.checked;
+                saveTasks();
+            });
+
+            editBtn.addEventListener('click', function() {
+                editTask(li, task);
+            });
+
+            deleteBtn.addEventListener('click', function() {
+                li.remove();
+                updateEmptyState();
+                saveTasks();
+            });
+
+            buttonsContainer.appendChild(editBtn);
+            buttonsContainer.appendChild(deleteBtn);
+
+            li.appendChild(taskWrapper);
+            li.appendChild(buttonsContainer);
+            todoList.appendChild(li);
+        }
+
+        // Save tasks to JSON file
+        function saveTasks() {
+            const tasks = Array.from(todoList.querySelectorAll('li')).map(li => {
+                const taskText = li.querySelector('.task-text').textContent;
+                const taskTime = li.querySelector('.task-time').textContent.replace('Time: ', '').replace('No time set', '');
+                const checkbox = li.querySelector('.task-checkbox');
+                const category = li.dataset.category;
+                return {
+                    name: taskText,
+                    time: taskTime || null,
+                    category: category,
+                    completed: checkbox ? checkbox.checked : false
+                };
+            });
+
+            // Save to localStorage first
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+
+            // Try to save to server (Python backend)
+            fetch('save-tasks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(tasks)
+            }).catch(() => {
+                console.log('Tasks saved to browser (Python sync unavailable)');
+            });
+        }
 
         function addTodo() {
             const taskText = todoInput.value.trim();
@@ -90,27 +1152,67 @@
                 return;
             }
 
-            const li = document.createElement('li');
+            const taskData = {
+                name: taskText,
+                time: todoTime.value || null,
+                category: categorySelect.value,
+                completed: false
+            };
 
-            const taskSpan = document.createElement('span');
-            taskSpan.textContent = taskText;
-
-            const deleteBtn = document.createElement('button');
-            deleteBtn.textContent = 'Delete';
-            deleteBtn.className = 'delete-btn';
-
-            deleteBtn.addEventListener('click', function() {
-                li.remove();
-            });
-
-            li.appendChild(taskSpan);
-            li.appendChild(deleteBtn);
-
-            todoList.appendChild(li);
+            createTaskElement(taskData);
+            updateEmptyState();
 
             todoInput.value = '';
+            todoTime.value = '';
+            categorySelect.value = 'personal';
 
             todoInput.focus();
+
+            saveTasks();
+        }
+
+        // Edit task function
+        function editTask(liElement, taskData) {
+            const taskSpan = liElement.querySelector('.task-text');
+            const taskTimeSpan = liElement.querySelector('.task-time');
+            const categoryBadge = liElement.querySelector('.task-badge');
+
+            const newName = prompt('Edit task name:', taskData.name);
+            if (newName === null) return;
+
+            const newTime = prompt('Edit task time (HH:MM) or leave empty for no time:', taskData.time || '');
+            if (newTime === null) return;
+
+            // Validate time format if provided
+            if (newTime && !/^\d{2}:\d{2}$/.test(newTime)) {
+                alert('Invalid time format. Please use HH:MM format.');
+                return;
+            }
+
+            const newCategory = prompt('Edit task category (personal/work/urgent):', taskData.category || 'personal');
+            if (newCategory === null) return;
+
+            if (!['personal', 'work', 'urgent'].includes(newCategory.toLowerCase())) {
+                alert('Invalid category. Please use: personal, work, or urgent.');
+                return;
+            }
+            // Update task display
+            taskSpan.textContent = newName;
+            taskTimeSpan.textContent = newTime ? 'Time: ' + newTime : 'No time set';
+            categoryBadge.textContent = newCategory.toUpperCase();
+            categoryBadge.className = `task-badge ${newCategory.toLowerCase()}`;
+
+            // Update li class
+            liElement.className = newCategory.toLowerCase();
+            liElement.dataset.category = newCategory.toLowerCase();
+
+            // Update stored data
+            taskData.name = newName;
+            taskData.time = newTime || null;
+            taskData.category = newCategory.toLowerCase();
+
+            // Save changes
+            saveTasks();
         }
 
         addButton.addEventListener('click', addTodo);
@@ -120,6 +1222,37 @@
                 addTodo();
             }
         });
+
+        // 🎆 CONTINUOUS PARTICLE BURST GENERATION 🎆
+        const colors = ['cyan', 'magenta', 'lime', 'purple', 'pink', 'yellow'];
+        const burstTypes = ['burst360', 'burstUp', 'burstDown', 'burstLeft', 'burstRight'];
+        const positions = [
+            { left: '15%', top: '20%' }, { left: '35%', top: '30%' }, { left: '55%', top: '40%' },
+            { left: '75%', top: '35%' }, { left: '25%', top: '60%' }, { left: '65%', top: '70%' },
+            { left: '45%', top: '25%' }, { left: '85%', top: '55%' }, { left: '20%', top: '75%' }
+        ];
+
+        function createParticleBurst() {
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const burstType = burstTypes[Math.floor(Math.random() * burstTypes.length)];
+            const pos = positions[Math.floor(Math.random() * positions.length)];
+
+            const particle = document.createElement('div');
+            particle.className = `particle-burst ${color}`;
+            particle.style.left = pos.left;
+            particle.style.top = pos.top;
+            particle.style.animation = `${burstType} ${0.8 + Math.random() * 0.4}s ease-out forwards`;
+
+            document.body.appendChild(particle);
+
+            // Remove particle after animation completes
+            setTimeout(() => particle.remove(), 1200);
+        }
+
+        // Generate particle bursts every 1-2 seconds
+        setInterval(() => {
+            createParticleBurst();
+        }, 1000 + Math.random() * 1000);
     </script>
 </body>
 </html>
